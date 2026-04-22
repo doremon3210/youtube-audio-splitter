@@ -20,6 +20,8 @@ def download_to_mp3(url: str, output_dir: Path, playlist: bool = False) -> list[
 
     ydl_opts = {
         "format": "bestaudio/best",
+        # yt-dlp downloads the source audio first, then FFmpegExtractAudio
+        # converts it to MP3 in the same output folder.
         "outtmpl": str(output_dir / "%(title)s.%(ext)s"),
         "noplaylist": not playlist,
         "postprocessors": [{
@@ -46,7 +48,8 @@ def download_to_mp3(url: str, output_dir: Path, playlist: bool = False) -> list[
             if mp3_path.exists():
                 mp3_files.append(mp3_path)
             else:
-                # Fallback: find likely mp3s created recently in the output dir
+                # Some extractors can produce a final file path that differs from
+                # the original template, so fall back to the newest MP3 we find.
                 candidates = sorted(output_dir.glob(
                     "*.mp3"), key=lambda p: p.stat().st_mtime, reverse=True)
                 if candidates:
@@ -67,6 +70,8 @@ def download_to_mp3(url: str, output_dir: Path, playlist: bool = False) -> list[
 def run_demucs(input_file: Path, output_root: Path) -> tuple[Path, Path]:
     output_root.mkdir(parents=True, exist_ok=True)
 
+    # Run Demucs via its CLI so this script uses the installed command-line
+    # interface in the current Python environment.
     cmd = [
         sys.executable,
         "-m",
@@ -101,6 +106,7 @@ def run_demucs(input_file: Path, output_root: Path) -> tuple[Path, Path]:
     vocals_path = vocals[0]
     instrumental_path = instrumental[0]
 
+    # Rename Demucs's generic stem names so each track is self-describing.
     renamed_vocals = vocals_path.with_name(f"{track_name} - vocals.mp3")
     renamed_instrumental = instrumental_path.with_name(
         f"{track_name} - instrumental.mp3")

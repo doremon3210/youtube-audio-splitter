@@ -1,4 +1,4 @@
-# YouTube Audio Downloader and Demucs Splitter
+# youtube-audio-splitter
 
 This script downloads audio from YouTube, converts it to MP3, and uses Demucs to split each track into vocals and instrumental files.
 
